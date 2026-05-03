@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Detektif Sejarah: Menelusuri Jejak Garuda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #FF9F1C;
+            --secondary: #2EC4B6;
+            --accent: #E71D36;
+            --light: #FDFFFC;
+            --dark: #011627;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: #011627;
+            color: var(--light);
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+        }
+
+        .btn-3d {
+            transition: all 0.1s active;
+            box-shadow: 0 6px 0 rgb(180, 83, 9);
+            position: relative;
+            top: 0;
+        }
+
+        .btn-3d:active {
+            box-shadow: 0 2px 0 rgb(180, 83, 9);
+            top: 4px;
+        }
+
+        .btn-green { box-shadow: 0 6px 0 #059669; }
+        .btn-green:active { box-shadow: 0 2px 0 #059669; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .kaka-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .bg-animated {
+            background: linear-gradient(45deg, #011627, #0d3b66, #011627);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .cloud {
+            position: absolute;
+            opacity: 0.5;
+            animation: moveCloud linear infinite;
+        }
+
+        @keyframes moveCloud {
+            from { left: -200px; }
+            to { left: 100%; }
+        }
+
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .timer-bar {
+            transition: width 0.1s linear;
+        }
+
+        /* Responsive Scroll Fix */
+        .screen-container {
+            height: 100vh;
+            width: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 120px; /* pb-32 equivalent */
+        }
+    </style>
+</head>
+<body class="bg-animated">
+
+    <div id="clouds-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <main id="game-app" class="relative z-10 max-w-md mx-auto h-screen shadow-2xl bg-opacity-20">
+        
+        <section id="screen-menu" class="screen-container px-6 pt-12 flex flex-col items-center">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-yellow-400 drop-shadow-lg leading-tight">
+                    DETEKTIF SEJARAH
+                </h1>
+                <p class="text-xl text-white opacity-90">Menelusuri Jejak Garuda</p>
+            </div>
+
+            <div class="kaka-float mb-6 text-center">
+                <div class="bg-white text-dark p-3 rounded-2xl rounded-bl-none text-sm font-bold mb-2 shadow-lg relative">
+                    Halo Detektif Cilik! Siap berpetualang?<br>Pilih level untuk mulai!
+                </div>
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Garuda&backgroundColor=FF9F1C" class="w-32 h-32 mx-auto rounded-full border-4 border-yellow-400 bg-white" alt="Kaka Elang">
+            </div>
+
+            <div class="w-full space-y-4">
+                <button onclick="showStory(1)" id="btn-lv1" class="btn-3d w-full bg-orange-500 p-6 rounded-2xl flex items-center justify-between group">
+                    <span class="flex items-center gap-4">
+                        <span class="text-3xl">🏜️</span>
+                        <span class="text-left">
+                            <b class="block text-lg">Level 1: Gurun Sejarah</b>
+                            <small class="opacity-80">Lahirnya Pancasila</small>
+                        </span>
+                    </span>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+
+                <button onclick="showStory(2)" id="btn-lv2" class="btn-3d w-full bg-green-600 p-6 rounded-2xl flex items-center justify-between opacity-50 cursor-not-allowed" disabled>
+                    <span class="flex items-center gap-4">
+                        <span class="text-3xl">🌳</span>
+                        <span class="text-left">
+                            <b class="block text-lg">Level 2: Hutan Pahlawan</b>
+                            <small class="opacity-80">Perjuangan Kemerdekaan</small>
+                        </span>
+                    </span>
+                    <i class="fas fa-lock" id="lock-2"></i>
+                </button>
+
+                <button onclick="showStory(3)" id="btn-lv3" class="btn-3d w-full bg-blue-600 p-6 rounded-2xl flex items-center justify-between opacity-50 cursor-not-allowed" disabled>
+                    <span class="flex items-center gap-4">
+                        <span class="text-3xl">⛰️</span>
+                        <span class="text-left">
+                            <b class="block text-lg">Level 3: Gunung Garuda</b>
+                            <small class="opacity-80">Makna Lambang Negara</small>
+                        </span>
+                    </span>
+                    <i class="fas fa-lock" id="lock-3"></i>
+                </button>
+
+                <button onclick="showStory(4)" id="btn-lv4" class="btn-3d w-full bg-purple-600 p-6 rounded-2xl flex items-center justify-between opacity-50 cursor-not-allowed" disabled>
+                    <span class="flex items-center gap-4">
+                        <span class="text-3xl">🏛️</span>
+                        <span class="text-left">
+                            <b class="block text-lg">Level 4: Istana Konstitusi</b>
+                            <small class="opacity-80">Norma & Gotong Royong</small>
+                        </span>
+                    </span>
+                    <i class="fas fa-lock" id="lock-4"></i>
+                </button>
+            </div>
+            
+            <div class="mt-8 text-center text-sm opacity-60">
+                Data tersimpan otomatis di perangkatmu.
+            </div>
+        </section>
+
+        <section id="screen-story" class="screen-container px-6 pt-10 hidden">
+            <div class="glass p-6 text-center mb-6">
+                <h2 id="story-title" class="text-2xl font-bold text-yellow-400 mb-4">Misi Kita!</h2>
+                <div id="story-content" class="text-lg leading-relaxed text-left space-y-4">
+                    </div>
+            </div>
+            <div class="kaka-float flex justify-center mb-8">
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Garuda&backgroundColor=FF9F1C" class="w-24 h-24 rounded-full border-2 border-white" alt="Kaka">
+            </div>
+            <button onclick="startQuiz()" class="btn-3d btn-green w-full bg-emerald-500 py-4 rounded-2xl font-bold text-xl">
+                SAYA SIAP, MULAI! 🚀
+            </button>
+            <button onclick="goHome()" class="w-full mt-4 text-white opacity-70 underline">Kembali ke Menu</button>
+        </section>
+
+        <section id="screen-quiz" class="screen-container px-6 pt-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2">
+                    <span id="hearts" class="text-red-500 text-2xl tracking-tighter">❤️❤️❤️</span>
+                </div>
+                <div class="text-right">
+                    <span class="block text-xs uppercase opacity-70">Skor Kamu</span>
+                    <span id="quiz-score" class="text-2xl font-bold text-yellow-400">0</span>
+                </div>
+            </div>
+
+            <div class="w-full h-3 bg-gray-700 rounded-full overflow-hidden mb-6 border border-white/20">
+                <div id="timer-fill" class="timer-bar h-full bg-yellow-400" style="width: 100%;"></div>
+            </div>
+
+            <div id="quiz-card" class="glass p-6 mb-6 min-h-[150px] flex items-center justify-center text-center">
+                <h3 id="question-text" class="text-xl font-semibold leading-snug">
+                    Memuat pertanyaan...
+                </h3>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 gap-4 mb-8">
+                </div>
+
+            <div id="quiz-feedback" class="flex items-center gap-4 bg-black/30 p-3 rounded-2xl opacity-0 transition-opacity">
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Garuda&backgroundColor=FF9F1C" class="w-12 h-12 rounded-full border border-yellow-400 bg-white">
+                <p id="kaka-message" class="text-sm font-medium italic">"Ayo fokus, kamu pasti bisa!"</p>
+            </div>
+        </section>
+
+        <section id="screen-result" class="screen-container px-6 pt-16 text-center hidden">
+            <div id="result-icon" class="text-8xl mb-4">🏆</div>
+            <h2 id="result-title" class="text-3xl font-bold mb-2 text-yellow-400">LUAR BIASA!</h2>
+            <p id="result-msg" class="text-lg mb-8 opacity-90">Kamu berhasil menyelesaikan Level ini.</p>
+            
+            <div class="glass p-6 mb-8">
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div>
+                        <span class="block text-sm opacity-70">Skor Akhir</span>
+                        <span id="final-score" class="text-4xl font-bold text-white">0</span>
+                    </div>
+                    <div>
+                        <span class="block text-sm opacity-70">Lencana</span>
+                        <div id="badge-display" class="text-4xl">🏅</div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="goHome()" class="btn-3d w-full bg-orange-500 py-4 rounded-2xl font-bold text-xl mb-4">
+                KE PETA LEVEL 🗺️
+            </button>
+            
+            <div id="certificate-btn-container" class="hidden">
+                 <button onclick="showCertificate()" class="btn-3d w-full bg-yellow-500 py-4 rounded-2xl font-bold text-xl text-dark">
+                    LIHAT SERTIFIKAT 🎓
+                </button>
+            </div>
+        </section>
+
+        <section id="screen-cert" class="screen-container px-4 pt-12 hidden">
+            <div id="cert-area" class="bg-white text-dark p-8 rounded-lg shadow-2xl relative border-[12px] border-double border-yellow-800 text-center">
+                <div class="absolute top-4 left-4 opacity-20"><i class="fas fa-award text-6xl"></i></div>
+                <h4 class="text-xs font-bold uppercase tracking-[0.2em] mb-4">Sertifikat Penghargaan</h4>
+                <p class="text-sm italic mb-2">Diberikan kepada:</p>
+                <h5 class="text-3xl font-bold mb-4 border-b-2 border-dark inline-block px-4">PAHLAWAN CILIK</h5>
+                <p class="text-sm leading-relaxed mb-6">
+                    Telah berhasil menyelesaikan seluruh tantangan dalam<br>
+                    <b class="text-orange-600">Detektif Sejarah: Menelusuri Jejak Garuda</b><br>
+                    Dan dinyatakan sebagai ahli sejarah cilik yang membanggakan!
+                </p>
+                <div class="flex justify-between items-end mt-8">
+                    <div class="text-[10px]">
+                        <p>Tertanda,</p>
+                        <p class="font-bold mt-4">Kaka si Elang Jawa</p>
+                    </div>
+                    <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center text-3xl shadow-inner border-2 border-yellow-600">
+                        🦅
+                    </div>
+                </div>
+            </div>
+            <button onclick="goHome()" class="w-full mt-8 btn-3d bg-blue-600 py-4 rounded-2xl font-bold">KEMBALI KE MENU</button>
+        </section>
+
+    </main>
+
+    <script>
+        // --- GAME DATA ---
+        const LEVELS = {
+            1: {
+                title: "Gurun Sejarah",
+                badge: "🏜️ Lencana Sejarawan",
+                emoji: "🏜️",
+                story: `
+                    <p>Dahulu kala, kakek-kakek hebat kita berkumpul untuk merancang dasar negara. Badan itu bernama <b>BPUPKI</b>!</p>
+                    <p>Tokoh hebat seperti <b>Ir. Soekarno</b>, <b>Mr. Soepomo</b>, dan <b>Moh. Yamin</b> memberikan ide mereka. Ada juga <b>Maria Ulfah</b> dan <b>Liem Koen Hian</b> yang ikut berjuang.</p>
+                    <p>Ingat ya, mereka bermusyawarah dalam <b>Panitia Sembilan</b> untuk membuat Piagam Jakarta. Itulah cikal bakal Pancasila kita!</p>
+                `,
+                questions: [
+                    { q: "Apa kepanjangan dari BPUPKI?", a: ["Badan Penyelidik Usaha-usaha Persiapan Kemerdekaan Indonesia", "Badan Penulis Utama Pancasila Kebangsaan Indonesia", "Barisan Pemuda Untuk Perjuangan Keadilan Indonesia", "Bakti Pemuda Untuk Persatuan Kita Indonesia"], c: 0 },
+                    { q: "Siapa yang menyampaikan pidato lahirnya Pancasila pada 1 Juni 1945?", a: ["Drs. Moh. Hatta", "Ir. Soekarno", "Mr. Soepomo", "Liem Koen Hian"], c: 1 },
+                    { q: "Berapa jumlah anggota Panitia Sembilan?", a: ["5 orang", "12 orang", "9 orang", "17 orang"], c: 2 },
+                    { q: "Tokoh perempuan hebat yang ikut dalam sidang BPUPKI adalah...", a: ["Maria Ulfah", "Cut Nyak Dien", "R.A Kartini", "Fatmawati"], c: 0 },
+                    { q: "Tujuan utama musyawarah adalah untuk mencapai...", a: ["Kemenangan", "Mufakat/Kesepakatan", "Keuntungan", "Hadiah"], c: 1 },
+                    { q: "Panitia Sembilan menghasilkan dokumen yang disebut...", a: ["Proklamasi", "UUD 1945", "Piagam Jakarta", "Supersemar"], c: 2 },
+                    { q: "Siapa ketua BPUPKI?", a: ["Radjiman Wedyodiningrat", "Sutomo", "Ki Hajar Dewantara", "Moh. Yamin"], c: 0 },
+                    { q: "Dimana sidang BPUPKI dilaksanakan?", a: ["Gedung Chuo Sangi In", "Istana Bogor", "Hotel Yamato", "Lubang Buaya"], c: 0 },
+                    { q: "Liem Koen Hian adalah tokoh perumus dari golongan...", a: ["Jepang", "Belanda", "Tionghoa", "Arab"], c: 2 },
+                    { q: "Sila pertama dalam Piagam Jakarta awalnya berkaitan dengan...", a: ["Keadilan", "Persatuan", "Syariat Islam", "Kemanusiaan"], c: 2 }
+                ]
+            },
+            2: {
+                title: "Hutan Pahlawan",
+                badge: "🌳 Lencana Pejuang",
+                emoji: "🌳",
+                story: `
+                    <p>Wusss! Sekarang kita di Hutan Pahlawan. Banyak pejuang dari berbagai daerah melawan penjajah!</p>
+                    <p>Ada <b>Pattimura</b> dari Maluku, <b>Sultan Baabullah</b>, dan pejuang wanita berani <b>Martha Christina Tiahahu</b>.</p>
+                    <p>Ternyata, pahlawan bukan cuma yang pegang senjata. Ada tim <b>Dapur Umum</b> yang siapkan makanan dan <b>Kurir Perjuangan</b> yang antar pesan rahasia lewat hutan!</p>
+                `,
+                questions: [
+                    { q: "Pahlawan Kapitan Pattimura berasal dari daerah...", a: ["Aceh", "Maluku", "Papua", "Bali"], c: 1 },
+                    { q: "Pejuang wanita muda dari Maluku yang setia menemani ayahnya berperang adalah...", a: ["Martha Christina Tiahahu", "Cut Meutia", "Dewi Sartika", "Nyi Ageng Serang"], c: 0 },
+                    { q: "Tugas utama tim 'Dapur Umum' saat perang adalah...", a: ["Membuat senjata", "Mengobati luka", "Menyediakan makanan pejuang", "Menjadi mata-mata"], c: 2 },
+                    { q: "Siapa pahlawan yang mendapat julukan 'Penguasa 72 Pulau'?", a: ["Sultan Hasanuddin", "Sultan Baabullah", "Pangeran Diponegoro", "Tuanku Imam Bonjol"], c: 1 },
+                    { q: "Kurir perjuangan pada masa penjajahan bertugas untuk...", a: ["Menjual barang", "Mengirim pesan rahasia", "Mencari uang", "Membangun jalan"], c: 1 },
+                    { q: "Pahlawan yang memimpin Perang Jawa (1825-1830) adalah...", a: ["Pangeran Diponegoro", "Sultan Ageng Tirtayasa", "Sisingamangaraja", "Pattimura"], c: 0 },
+                    { q: "Semboyan 'Bhinneka Tunggal Ika' artinya...", a: ["Bersatu kita teguh", "Berbeda-beda tetap satu", "Maju tak gentar", "Cinta tanah air"], c: 1 },
+                    { q: "Salah satu cara menghargai jasa pahlawan bagi siswa adalah...", a: ["Bermain game", "Belajar dengan tekun", "Minta jajan", "Tidur siang"], c: 1 },
+                    { q: "Jenderal Sudirman tetap memimpin perang meski sedang sakit dengan cara...", a: ["Naik kuda", "Ditandu", "Naik mobil", "Berjalan kaki"], c: 1 },
+                    { q: "Rumah tempat persembunyian para pejuang biasanya disebut...", a: ["Istana", "Markas/Pos", "Gudang", "Sekolah"], c: 1 }
+                ]
+            },
+            3: {
+                title: "Gunung Garuda",
+                badge: "⛰️ Lencana Garuda",
+                emoji: "⛰️",
+                story: `
+                    <p>Wah, tinggi sekali! Kita sampai di Puncak Gunung Garuda. Burung Garuda adalah lambang negara kita yang gagah.</p>
+                    <p>Siapa perancangnya? Dia adalah <b>Sultan Hamid II</b>. Burung ini berwarna <b>Emas</b> artinya kejayaan.</p>
+                    <p>Lihat bulunya: <b>17</b> di sayap, <b>8</b> di ekor, <b>19</b> di pangkal ekor, dan <b>45</b> di leher. Itu tanggal kemerdekaan kita! Sila-sila juga ada di tameng dadanya.</p>
+                `,
+                questions: [
+                    { q: "Siapa tokoh yang merancang lambang Garuda Pancasila?", a: ["Ir. Soekarno", "Sultan Hamid II", "Moh. Hatta", "Achmad Soebardjo"], c: 1 },
+                    { q: "Warna kuning emas pada burung Garuda melambangkan...", a: ["Keberanian", "Kejayaan dan Kemuliaan", "Kesucian", "Kesuburan"], c: 1 },
+                    { q: "Jumlah bulu pada leher burung Garuda adalah...", a: ["17", "8", "45", "19"], c: 2 },
+                    { q: "Sila ke-3, Persatuan Indonesia, dilambangkan dengan...", a: ["Rantai", "Bintang", "Pohon Beringin", "Kepala Banteng"], c: 2 },
+                    { q: "Kepala Banteng adalah lambang sila ke...", a: ["2", "3", "4", "5"], c: 2 },
+                    { q: "Padi dan Kapas melambangkan...", a: ["Kekuatan", "Keadilan sosial/Pangan & Sandang", "Persatuan", "Ketuhanan"], c: 1 },
+                    { q: "Jumlah bulu pada masing-masing sayap adalah...", a: ["8", "19", "17", "45"], c: 2 },
+                    { q: "Kaki burung Garuda mencengkeram pita bertuliskan...", a: ["Indonesia Raya", "Merdeka atau Mati", "Bhinneka Tunggal Ika", "Tut Wuri Handayani"], c: 2 },
+                    { q: "Burung Garuda menoleh ke arah...", a: ["Kiri", "Kanan", "Atas", "Bawah"], c: 1 },
+                    { q: "Mengapa burung Garuda memiliki tameng di dadanya?", a: ["Untuk hiasan", "Melambangkan perjuangan & perlindungan", "Biar keren", "Tanda kekayaan"], c: 1 }
+                ]
+            },
+            4: {
+                title: "Istana Konstitusi",
+                badge: "🏛️ Detektif Nusantara",
+                emoji: "🏛️",
+                story: `
+                    <p>Misi terakhir! Kita masuk ke Istana Konstitusi. Di sini kita belajar cara menjadi warga negara yang baik.</p>
+                    <p>Indonesia punya kekuatan super yaitu <b>Gotong Royong</b>! Di Bali namanya <b>Subak</b>, di Batak namanya <b>Marsiadapari</b>.</p>
+                    <p>Kita harus taat <b>Norma</b> (aturan) dan selalu <b>Musyawarah</b> jika ada masalah. Jangan lupa saling toleransi ya!</p>
+                `,
+                questions: [
+                    { q: "Apa nama tradisi gotong royong mengairi sawah di Bali?", a: ["Subak", "Marsiadapari", "Siskamling", "Gugur Gunung"], c: 0 },
+                    { q: "Aturan yang berlaku di masyarakat untuk mengatur tingkah laku disebut...", a: ["Hobi", "Norma", "Cerita", "Saran"], c: 1 },
+                    { q: "Gotong royong membuat pekerjaan yang berat menjadi...", a: ["Makin susah", "Lama selesai", "Ringan dan cepat", "Membosankan"], c: 2 },
+                    { q: "Contoh sikap toleransi adalah...", a: ["Memaksa teman", "Mengejek hobi orang", "Menghargai perbedaan agama", "Pilih-pilih teman"], c: 2 },
+                    { q: "Istilah gotong royong dari daerah Batak (Sumatera Utara) adalah...", a: ["Marsiadapari", "Nganggung", "Mapalus", "Manunggal"], c: 0 },
+                    { q: "Jika mufakat tidak tercapai dalam musyawarah, maka dilakukan...", a: ["Perkelahian", "Voting (Pemungutan suara)", "Pembatalan", "Diam saja"], c: 1 },
+                    { q: "Siswa yang menjaga kebersihan kelas bersama-sama sedang melakukan...", a: ["Kewajiban", "Gotong Royong", "Hobi", "Latihan"], c: 1 },
+                    { q: "Norma yang bersumber dari hati nurani manusia disebut norma...", a: ["Hukum", "Agama", "Kesusilaan", "Kesopanan"], c: 2 },
+                    { q: "Menyeberang di zebra cross adalah contoh ketaatan norma...", a: ["Hukum", "Agama", "Adat", "Sopan"], c: 0 },
+                    { q: "Manfaat gotong royong selain pekerjaan cepat selesai adalah...", a: ["Dapat uang", "Mempererat persaudaraan", "Bisa pamer", "Mendapat pujian"], c: 1 }
+                ]
+            }
+        };
+
+        // --- GAME STATE ---
+        let state = {
+            currentLevel: 1,
+            unlockedLevel: parseInt(localStorage.getItem('unlockedLevel')) || 1,
+            score: 0,
+            lives: 3,
+            combo: 0,
+            questionIndex: 0,
+            timer: null,
+            timeLeft: 20,
+            currentQuestions: []
+        };
+
+        // --- AUDIO ENGINE ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const SFX = {
+            click: () => playTone(600, 'sine', 0.1),
+            correct: () => { playTone(800, 'sine', 0.1); setTimeout(() => playTone(1200, 'sine', 0.2), 100); },
+            wrong: () => { playTone(300, 'sawtooth', 0.3); },
+            win: () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, 'square', 0.4), i * 150)); },
+            lose: () => { [300, 250, 200].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.5), i * 200)); }
+        };
+
+        // --- UI NAVIGATION ---
+        function showScreen(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).scrollTop = 0;
+        }
+
+        function updateMap() {
+            for (let i = 2; i <= 4; i++) {
+                const btn = document.getElementById(`btn-lv${i}`);
+                const lock = document.getElementById(`lock-${i}`);
+                if (state.unlockedLevel >= i) {
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    btn.disabled = false;
+                    if (lock) lock.className = 'fas fa-chevron-right';
+                }
+            }
+        }
+
+        function goHome() {
+            SFX.click();
+            updateMap();
+            showScreen('screen-menu');
+        }
+
+        // --- STORY LOGIC ---
+        function showStory(lv) {
+            SFX.click();
+            state.currentLevel = lv;
+            const data = LEVELS[lv];
+            document.getElementById('story-title').innerText = `Misi ${lv}: ${data.title}`;
+            document.getElementById('story-content').innerHTML = data.story;
+            showScreen('screen-story');
+        }
+
+        // --- QUIZ LOGIC ---
+        function startQuiz() {
+            SFX.click();
+            state.score = 0;
+            state.lives = 3;
+            state.questionIndex = 0;
+            state.combo = 0;
+            // Acak pertanyaan (ambil 10)
+            state.currentQuestions = [...LEVELS[state.currentLevel].questions].sort(() => Math.random() - 0.5);
+            
+            updateQuizUI();
+            showScreen('screen-quiz');
+            nextQuestion();
+        }
+
+        function updateQuizUI() {
+            document.getElementById('quiz-score').innerText = state.score;
+            document.getElementById('hearts').innerText = "❤️".repeat(state.lives);
+        }
+
+        function nextQuestion() {
+            if (state.questionIndex >= state.currentQuestions.length || state.lives <= 0) {
+                endQuiz();
+                return;
+            }
+
+            const qData = state.currentQuestions[state.questionIndex];
+            document.getElementById('question-text').innerText = qData.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            qData.a.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-3d w-full bg-white/20 p-4 rounded-xl text-left hover:bg-white/30 transition-all border border-white/30";
+                btn.innerHTML = `<span class="inline-block w-8 h-8 bg-yellow-400 text-dark rounded-full text-center leading-8 font-bold mr-3">${String.fromCharCode(65 + index)}</span> ${opt}`;
+                btn.onclick = () => checkAnswer(index);
+                container.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(state.timer);
+            state.timeLeft = 20;
+            const bar = document.getElementById('timer-fill');
+            bar.style.width = "100%";
+            bar.classList.remove('bg-red-500');
+            bar.classList.add('bg-yellow-400');
+
+            state.timer = setInterval(() => {
+                state.timeLeft -= 0.1;
+                const percent = (state.timeLeft / 20) * 100;
+                bar.style.width = percent + "%";
+
+                if (percent < 30) bar.classList.replace('bg-yellow-400', 'bg-red-500');
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timer);
+                    handleWrong(true);
+                }
+            }, 100);
+        }
+
+        function checkAnswer(idx) {
+            clearInterval(state.timer);
+            const correctIdx = state.currentQuestions[state.questionIndex].c;
+            
+            if (idx === correctIdx) {
+                handleCorrect();
+            } else {
+                handleWrong();
+            }
+        }
+
+        function handleCorrect() {
+            SFX.correct();
+            state.score += 10 + (state.combo * 2);
+            state.combo++;
+            showFeedback("HEBAT! Kamu benar! 🔥", "text-green-400");
+            
+            if (state.combo > 2) {
+                confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
+            }
+
+            proceed();
+        }
+
+        function handleWrong(isTimeout = false) {
+            SFX.wrong();
+            state.lives--;
+            state.combo = 0;
+            document.getElementById('quiz-card').classList.add('shake');
+            setTimeout(() => document.getElementById('quiz-card').classList.remove('shake'), 500);
+            
+            const msg = isTimeout ? "Waktu habis! ⏰" : "Kurang tepat, ayo coba lagi! 💪";
+            showFeedback(msg, "text-red-400");
+            
+            proceed();
+        }
+
+        function showFeedback(text, colorClass) {
+            const fb = document.getElementById('quiz-feedback');
+            const msg = document.getElementById('kaka-message');
+            msg.innerText = text;
+            fb.className = `flex items-center gap-4 bg-black/50 p-3 rounded-2xl opacity-100 transition-opacity ${colorClass}`;
+            setTimeout(() => fb.style.opacity = '0', 1500);
+        }
+
+        function proceed() {
+            updateQuizUI();
+            state.questionIndex++;
+            setTimeout(nextQuestion, 1000);
+        }
+
+        function endQuiz() {
+            clearInterval(state.timer);
+            if (state.lives > 0) {
+                SFX.win();
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                
+                document.getElementById('result-icon').innerText = "🏆";
+                document.getElementById('result-title').innerText = "MISI BERHASIL!";
+                document.getElementById('result-msg').innerText = "Kamu luar biasa, Detektif!";
+                
+                // Unlock next level
+                if (state.currentLevel === state.unlockedLevel && state.unlockedLevel < 4) {
+                    state.unlockedLevel++;
+                    localStorage.setItem('unlockedLevel', state.unlockedLevel);
+                }
+
+                if (state.currentLevel === 4) {
+                    document.getElementById('certificate-btn-container').classList.remove('hidden');
+                }
+
+            } else {
+                SFX.lose();
+                document.getElementById('result-icon').innerText = "❌";
+                document.getElementById('result-title').innerText = "MISI GAGAL";
+                document.getElementById('result-msg').innerText = "Jangan menyerah! Baca lagi materinya ya.";
+            }
+
+            document.getElementById('final-score').innerText = state.score;
+            document.getElementById('badge-display').innerText = LEVELS[state.currentLevel].emoji;
+            showScreen('screen-result');
+        }
+
+        function showCertificate() {
+            SFX.click();
+            showScreen('screen-cert');
+        }
+
+        // --- BACKGROUND CLOUDS ---
+        function createClouds() {
+            const container = document.getElementById('clouds-container');
+            for (let i = 0; i < 5; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud fa-solid fa-cloud text-white text-6xl';
+                cloud.style.top = Math.random() * 80 + '%';
+                cloud.style.animationDuration = (Math.random() * 20 + 20) + 's';
+                cloud.style.animationDelay = (Math.random() * 10) + 's';
+                cloud.style.fontSize = (Math.random() * 4 + 2) + 'rem';
+                container.appendChild(cloud);
+            }
+        }
+
+        // --- INITIALIZE ---
+        window.onload = () => {
+            createClouds();
+            updateMap();
+            // Start Audio Context on first click (Browser Policy)
+            document.body.addEventListener('click', () => {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            }, { once: true });
+        };
+    </script>
+</body>
+</html>
